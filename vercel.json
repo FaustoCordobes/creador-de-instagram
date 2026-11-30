@@ -25,6 +25,24 @@
     },
     "api/voz.js": {
       "maxDuration": 60
+    },
+    "api/marca.js": {
+      "maxDuration": 30
+    },
+    "api/ia.js": {
+      "maxDuration": 60
+    },
+    "api/cola.js": {
+      "maxDuration": 60
+    },
+    "api/clientes.js": {
+      "maxDuration": 30
     }
-  }
+  },
+  "crons": [
+    {
+      "path": "/api/cola?action=run",
+      "schedule": "0 13 * * *"
+    }
+  ]
 }

@@ -1,0 +1,14 @@
+# Reloj de la cola del calendario (Prueba para locales 2): cada 30 minutos le pide al estudio
+# que publique lo que ya aprobaste para esa hora. No usa claves: solo sale lo aprobado.
+name: Publicar cola del calendario
+on:
+  schedule:
+    - cron: "*/30 * * * *"
+  workflow_dispatch:
+jobs:
+  publicar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Publicar lo que ya toca
+        run: curl -fsS --max-time 90 "https://ig-six-chi.vercel.app/api/cola?action=run" || true

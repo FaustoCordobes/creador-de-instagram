@@ -122,3 +122,16 @@ Pestaña **🚀 Subir a IG** → marcá **dónde** (Instagram, Facebook, WhatsAp
 | *falta el permiso para publicar (pages_manage_posts)* | Repetí los pasos 5 y 6 sumando `pages_manage_posts`. |
 | *No pude cargar el módulo de subida* | Revisá tu conexión y que el Blob esté creado (paso 4). |
 | *Instagram rechazó el archivo* | Probá de nuevo; si sigue, mandá captura del mensaje. |
+
+## Prueba para locales 2 (ficha de marca, campañas, calendario y fotos IA)
+
+Quinto botón arriba en el estudio. Por local:
+
+1. **Ficha de marca**: pegá la web y/o el Instagram del local y tocá *Analizar*. Saca logo, colores, letras, fotos, productos, rubro, tono y público. Revisá y corregí.
+2. **Campañas**: elegí el objetivo (o "Mezcla") y tocá *Armar 5 ideas*. Cada idea trae diseño de post y de historia y textos para Instagram, Facebook y WhatsApp. Sin `OPENAI_API_KEY` usa plantillas gratis por rubro; con la clave, escribe la IA.
+3. **Calendario**: elegí cuántas publicaciones por semana, días y horarios, *Armar la semana* y aprobá cada una. Lo aprobado queda en una cola en tu servidor y sale solo a su hora (con 45 minutos mínimo entre publicaciones de la misma cuenta).
+4. **Fotos con IA**: subís la foto del producto, elegís una escena y genera fotos de estudio (necesita `OPENAI_API_KEY`, se paga por foto).
+
+**Publicar en la cuenta de un local (sin pedirle contraseñas):** el local te agrega a su Página de Facebook (Meta Business Suite → Configuración → Personas) y su Instagram tiene que ser profesional y estar vinculado a esa Página. Después, en *Calendario → Conectar cuentas de locales*, pegás un token de Graph API Explorer (como en el paso 5) y listo: el token de Página se guarda cifrado en tu almacén de Vercel.
+
+**Reloj de la cola:** GitHub Actions lo llama cada 30 minutos (`.github/workflows/cola.yml`); además Vercel lo llama una vez por día y el estudio abierto lo llama cada 5 minutos.

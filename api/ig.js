@@ -9,9 +9,11 @@
 //   publish    → publica un contenedor y devuelve el link
 //   sign       → link firmado temporal para archivos de un Blob privado
 //   cleanup    → borra los archivos temporales subidos a Vercel Blob
-const { cors, authorized, readBody, graph, studioPass, passInfo } = require('./_lib');
-
-const TOKEN = () => process.env.IG_PAGE_TOKEN;
+const { cors, authorized, readBody, graph, studioPass, passInfo, clientCtx } = require('./_lib');
+const { AsyncLocalStorage } = require('async_hooks');
+// Si el pedido trae "client", se usa la cuenta de ese local (Página que te compartieron) en vez de la tuya
+const CTX = new AsyncLocalStorage();
+const TOKEN = () => { const c = CTX.getStore(); return c ? c.token : process.env.IG_PAGE_TOKEN; };
 
 const unent = s => String(s || '').replace(/&amp;/g, '&').replace(/&quot;/g, '"').replace(/&#039;|&#x27;/g, "'").replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&#(\d+);/g, (_, n) => String.fromCharCode(+n)).replace(/&#x([0-9a-f]+);/gi, (_, n) => String.fromCharCode(parseInt(n, 16)));
 async function igPublic(user){
@@ -47,13 +49,13 @@ async function igPublic(user){
   const bio = (desc.match(/[“"](.+)[”"]\s*$/) || [])[1] || '';
   return { source: 'og', username: user, name, biography: bio, profile_picture_url: meta('og:image'), media: { data: [] } };
 }
-const IGID = () => process.env.IG_USER_ID;
+const IGID = () => { const c = CTX.getStore(); if (c) { if (!c.ig) throw new Error('Ese local no tiene un Instagram profesional vinculado a su Página.'); return c.ig; } return process.env.IG_USER_ID; };
 // Página de Facebook del mismo token (el token de Página "es" la Página: /me la devuelve)
 let FBP = null;
 async function fbPage() {
   if (FBP && FBP.token === TOKEN()) return FBP;
   const me = await graph('/me', { fields: 'id,name,link', access_token: TOKEN() });
-  const id = String(process.env.FB_PAGE_ID || me.id).replace(/["'\s]/g, '');
+  const id = String((!CTX.getStore() && process.env.FB_PAGE_ID) || me.id).replace(/["'\s]/g, '');
   FBP = { id, name: me.name, link: me.link, token: TOKEN() };
   return FBP;
 }
@@ -102,7 +104,16 @@ module.exports = async (req, res) => {
       return res.json({ pages: out });
     }
 
+    if (body.client && body.client !== 'yo') { const c = await clientCtx(req, body.client); return CTX.run(c, () => acciones(req, res, body, action)); }
     if (!TOKEN() || !IGID()) throw new Error('Instagram todavía no está conectado (faltan IG_PAGE_TOKEN e IG_USER_ID en Vercel).');
+    return await acciones(req, res, body, action);
+  } catch (e) {
+    return res.status(400).json({ error: e.message, code: e.code || undefined, meta: e.meta || undefined });
+  }
+};
+
+async function acciones(req, res, body, action) {
+  try {
 
     if (action === 'status') {
       const me = await graph('/' + IGID(), { fields: 'username,name,profile_picture_url,followers_count,media_count', access_token: TOKEN() });
@@ -237,4 +248,4 @@ module.exports = async (req, res) => {
   } catch (e) {
     return res.status(400).json({ error: e.message, code: e.code || undefined, meta: e.meta || undefined });
   }
-};
+}
