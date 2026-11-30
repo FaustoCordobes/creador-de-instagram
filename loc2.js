@@ -354,6 +354,7 @@ function textoIG(i) { return (String(i.ig || '').trim() + (i.hashtags && i.hasht
 const CSS = `
 body.l2on .wrap{grid-template-columns:1fr}
 body.l2on aside>*:not(#modes){display:none!important}
+body.l2on #modes{display:grid!important}
 body.l2on aside{position:static;max-height:none;border-right:0;border-bottom:1px solid var(--line);padding-bottom:14px}
 body.l2on .modes{grid-template-columns:repeat(5,1fr)}
 @media (max-width:980px){body.l2on .modes{grid-template-columns:1fr 1fr}}
@@ -412,7 +413,6 @@ function montar() {
   const sec = document.createElement('section'); sec.id = 'loc2'; sec.className = 'hidden'; $1('main').prepend(sec);
   btn.onclick = () => abrir(true);
   $all('#modes .mode').forEach(b => { if (b !== btn) b.addEventListener('click', () => abrir(false)); });
-  if (D.abierto) abrir(true);
 }
 function abrir(on) {
   document.body.classList.toggle('l2on', on); $1('#loc2').classList.toggle('hidden', !on);
@@ -428,6 +428,7 @@ function render() {
   $1('#loc2').innerHTML = `
   <div class="card">
     <div class="l2top">
+      <button class="btn sm" id="l2Volver">← Volver al estudio</button>
       <h2 style="margin:0">Prueba para locales 2</h2>
       <select id="l2Sel">${D.locales.map(x => `<option value="${x.id}" ${x.id === l.id ? 'selected' : ''}>${esc(x.nombre)}</option>`).join('')}</select>
       <button class="btn sm" id="l2Nuevo">+ Nuevo local</button>
@@ -437,6 +438,7 @@ function render() {
     <div class="l2tabs">${[['ficha', '1 · Ficha de marca'], ['campanas', '2 · Campañas'], ['calendario', '3 · Calendario'], ['fotos', '4 · Fotos con IA']].map(([k, t]) => `<button class="tab ${tab === k ? 'on' : ''}" data-l2tab="${k}">${t}</button>`).join('')}</div>
     <div id="l2Body"></div>
   </div>`;
+  $1('#l2Volver').onclick = () => { abrir(false); window.scrollTo(0, 0); };
   $1('#l2Sel').onchange = e => { D.actual = e.target.value; guardar(); render(); };
   $1('#l2Nuevo').onclick = () => { const n = prompt('Nombre del local'); if (n) { nuevoLocal(n.trim()); D.tab = 'ficha'; guardar(); render(); } };
   $1('#l2Borrar').onclick = () => { if (!confirm(`¿Borrar "${l.nombre}" con su ficha, fotos e ideas? (lo que ya está en la cola se publica igual)`)) return; l.fotos.forEach(p => IDB.del(l.id + '/' + p.id).catch(() => {})); D.locales = D.locales.filter(x => x !== l); D.actual = D.locales[0] && D.locales[0].id; guardar(); render(); };
